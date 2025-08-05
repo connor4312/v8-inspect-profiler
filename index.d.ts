@@ -45,10 +45,16 @@ declare module 'v8-inspect-profiler' {
         host?: string;
         port: number;
         tries?: number;
-        retyWait?: number;
+        retryWait?: number;
         checkForPaused?: boolean;
-        target?: (targets: Target[]) => Target
+        target?: (targets: Target[]) => Target;
+    }
+
+    export interface HeapSnapshotOptions extends StartOptions {
+        onChunk: (data: string) => void;
+        onProgress?: (done: number, total: number) => void;
     }
 
     export function startProfiling(options: StartOptions): PromiseLike<ProfilingSession>;
+    export function takeHeapSnapshot(options: HeapSnapshotOptions): PromiseLike<void>;
 }

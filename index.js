@@ -102,6 +102,31 @@ async function startProfiling(options) {
     }
 }
 
+async function takeHeapSnapshot(options) {
+    const client = await connectWithRetry(options.host, options.port, options.tries, options.retryWait, [], options.target);
+    const { HeapProfiler } = client;
+
+    await HeapProfiler.enable();
+
+    HeapProfiler.on('addHeapSnapshotChunk', ({ chunk }) => {
+        options.onChunk(chunk);
+    });
+    HeapProfiler.on('reportHeapSnapshotProgress ', ({ done, total, finished }) => {
+        options.onProgress?.(done, total);
+    });
+
+    try {
+        await HeapProfiler.takeHeapSnapshot({ reportProgress: true });
+    } finally {
+        try {
+            await client.close();
+        } catch {
+            // ignored
+        }
+    }
+}
+
 module.exports = {
-    startProfiling
+    startProfiling,
+    takeHeapSnapshot,
 }
